@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор ёлок из домиков 3×3</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--line:#1f2d44;--text:#e2e8f0;
+      --muted:#8ba0bd;--accent:#38bdf8;--warn:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:310px minmax(0,1fr) 360px;
+     gap:14px;padding:14px;align-items:start}
+@media(max-width:1250px){.app{grid-template-columns:310px minmax(0,1fr)}
+  .panel.out{grid-column:1/-1}}
+@media(max-width:800px){.app{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);
+       border-radius:14px;padding:14px}
+h2{font-size:12px;margin:0 0 12px;letter-spacing:.08em;
+   text-transform:uppercase;color:var(--muted);font-weight:700}
+h3{font-size:11px;margin:16px 0 8px;color:var(--muted);
+   text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+label.f{display:block;font-size:11px;color:var(--muted);margin:0 0 4px}
+input[type=number],select{width:100%;padding:7px 9px;border-radius:9px;
+  border:1px solid var(--line);background:#0a1526;color:var(--text);
+  font-size:13px;font-family:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.swatch{aspect-ratio:1;border-radius:8px;border:2px solid transparent;
+        cursor:pointer;padding:0}
+.swatch.active{border-color:#fff;box-shadow:0 0 0 2px rgba(56,189,248,.7)}
+.btn{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);
+     background:#16233a;color:var(--text);font-size:13px;font-weight:600;
+     cursor:pointer;font-family:inherit;transition:.15s}
+.btn:hover{background:#1c2c48}
+.btn.primary{background:var(--accent);color:#08111f;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.on{background:var(--accent);color:#08111f;border-color:transparent}
+.btn.sm{padding:7px;font-size:12px;font-weight:500}
+.row{display:flex;gap:8px;margin-top:8px}
+.row .btn{width:auto;flex:1}
+canvas{display:block;width:100%;height:auto;max-width:720px;margin:0 auto;
+       background:#0a1526;border-radius:14px;cursor:crosshair;
+       touch-action:none}
+.stage{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);
+      background:var(--panel);border:1px solid var(--line);
+      border-radius:12px;padding:10px 14px}
+.stat b{color:var(--text);font-weight:700}
+.hint{font-size:11px;color:var(--muted);line-height:1.6}
+.hint kbd{background:#16233a;border:1px solid var(--line);border-radius:5px;
+          padding:1px 5px;font-family:ui-monospace,monospace;font-size:10px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.preset-grid .btn{padding:8px 6px;font-size:11px;text-align:center;
+  line-height:1.2;font-weight:500}
+.preset-grid .btn.wide{grid-column:1/-1}
+.gen-info{font-size:11px;color:var(--muted);margin-top:6px;
+          padding:6px 8px;background:#0a1526;border-radius:8px;
+          font-family:ui-monospace,monospace}
+.gen-info.warn{color:var(--warn);background:rgba(248,113,113,.08)}
+.scroll{max-height:340px;overflow:auto;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:center}
+th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;
+   letter-spacing:.05em;position:sticky;top:0;background:var(--panel)}
+td.mono{font-family:ui-monospace,monospace;font-size:11px}
+textarea{width:100%;height:150px;background:#0a1526;color:var(--muted);
+  border:1px solid var(--line);border-radius:10px;padding:9px;
+  font:12px/1.5 ui-monospace,monospace;resize:vertical;margin-top:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:8px;
+     cursor:pointer;user-select:none}
+.chk input{accent-color:var(--accent);width:15px;height:15px}
+.sw-mini{display:inline-block;width:12px;height:12px;border-radius:3px;
+         vertical-align:middle}
+.section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+details>summary{cursor:pointer;font-size:11px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.06em;font-weight:700;
+  padding:6px 0;outline:none;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸ ';display:inline-block;transition:.15s}
+details[open]>summary::before{transform:rotate(90deg)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="panel">
+    <h2>Домики 3×3</h2>
+
+    <h3>🌲 Готовые ёлки</h3>
+    <div class="preset-grid">
+      <button class="btn sm" data-tree="classic">Классика</button>
+      <button class="btn sm" data-tree="rainbow">Радуга</button>
+      <button class="btn sm" data-tree="slim">Стройная</button>
+      <button class="btn sm" data-tree="wide">Широкая</button>
+      <button class="btn sm" data-tree="mini">Мини</button>
+      <button class="btn sm" data-tree="mono">Одноцветная</button>
+      <button class="btn sm" data-tree="big">Большая</button>
+      <button class="btn sm" data-tree="max">Максимум</button>
+      <button class="btn sm primary wide" id="randomBtn">🎲 Случайная ёлка</button>
+    </div>
+
+    <details style="margin-top:14px">
+      <summary>Свои параметры</summary>
+      <div class="grid2" style="margin-top:8px">
+        <div><label class="f">Ярусов</label>
+          <input type="number" id="genTiers" value="6" min="1" max="20"></div>
+        <div><label class="f">Строк в ярусе</label>
+          <input type="number" id="genRows" value="2" min="1" max="10"></div>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label class="f">Верхушка</label>
+          <input type="number" id="genTopW" value="1" min="1" step="2"></div>
+        <div><label class="f">Расширение</label>
+          <input type="number" id="genExp" value="2" min="0" step="2"></div>
+      </div>
+      <label class="f" style="margin-top:10px">Схема цветов</label>
+      <select id="genScheme">
+        <option value="rainbow">Радуга (снизу фиолет.)</option>
+        <option value="rainbow2">Радуга (снизу красный)</option>
+        <option value="green">Зелёная</option>
+        <option value="mono">Один цвет</option>
+      </select>
+      <div class="row" style="margin-top:6px">
+        <input type="color" id="genMonoColor" value="#22c55e"
+               style="width:48px;height:36px;padding:2px;border:1px solid var(--line);
+                      border-radius:9px;background:#0a1526;cursor:pointer">
+        <button class="btn primary" id="genBtn">Сгенерировать</button>
+      </div>
+      <label class="chk" style="margin-top:10px">
+        <input type="checkbox" id="genTrunkOn" checked> Ствол
+      </label>
+      <div class="grid2" style="margin-top:6px">
+        <div><label class="f">Ствол (шт.)</label>
+          <input type="number" id="genTrunkCount" value="2" min="0" max="10"></div>
+        <div><label class="f">Цвет</label>
+          <input type="color" id="genTrunkColor" value="#92400e"
+                 style="width:100%;height:32px;padding:2px;border:1px solid var(--line);
+                        border-radius:9px;background:#0a1526;cursor:pointer"></div>
+      </div>
+      <div class="gen-info" id="genInfo">—</div>
+    </details>
+
+    <div class="section">
+      <h3>✏️ Ручная правка</h3>
+      <div class="palette" id="palette"></div>
+      <div class="row">
+        <button class="btn" id="eraserBtn">Ластик</button>
+        <input type="color" id="customColor" value="#22c55e"
+               style="width:48px;height:36px;padding:2px;border:1px solid var(--line);
+                      border-radius:9px;background:#0a1526;cursor:pointer">
+      </div>
+      <div class="row">
+        <button class="btn" id="clearBtn">Очистить</button>
+        <button class="btn" id="undoBtn">↶ Отмена</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Смещение сетки</h3>
+      <div class="grid3">
+        <div><label class="f">X угла</label><input type="number" id="ox" value="522"></div>
+        <div><label class="f">Y угла</label><input type="number" id="oy" value="553"></div>
+        <div><label class="f">Клетка</label>
+          <input type="number" value="1" disabled style="opacity:.55"></div>
+      </div>
+    </div>
+
+    <details class="section">
+      <summary>Поведение</summary>
+      <label class="f" style="margin-top:8px">Якорь при клике</label>
+      <select id="anchor">
+        <option value="corner">Угол — левый нижний угол</option>
+        <option value="center" selected>Центр — средняя клетка</option>
+      </select>
+      <label class="f" style="margin-top:10px">Формат координат</label>
+      <select id="outputMode">
+        <option value="corner" selected>Угол (x, y)</option>
+        <option value="center">Точный центр (+1.5)</option>
+        <option value="midcell">Центр-клетка (+1)</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="showCenters" checked>Точки-центры</label>
+      <label class="chk"><input type="checkbox" id="showCoords" checked>Координаты на осях</label>
+    </details>
+
+    <div class="hint" style="margin-top:14px">
+      <kbd>ЛКМ</kbd> ставить · <kbd>ПКМ</kbd> удалить ·
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> отмена · <kbd>E</kbd> ластик ·
+      <kbd>Del</kbd> очистить · <kbd>R</kbd> случайная
+    </div>
+  </aside>
+
+  <main class="stage">
+    <canvas id="cv"></canvas>
+    <div class="stat" id="stat"></div>
+    <div class="hint">Жми кнопки пресетов, чтобы сгенерировать ёлку. Или рисуй сам: клик — поставить, ПКМ — убрать, зажми и веди — линией.</div>
+  </main>
+
+  <aside class="panel out">
+    <h2>Координаты</h2>
+    <div class="scroll"><table id="tbl"></table></div>
+    <h3>Список для игры</h3>
+    <textarea id="list" readonly></textarea>
+    <div class="row">
+      <button class="btn primary" id="copyBtn">Копировать</button>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const COLS = 45, ROWS = 45;
+const CELL_PX = 14;
+const HOUSE = 3;
+const PAD = { l: 48, r: 10, t: 10, b: 28 };
+const CANVAS_W = PAD.l + COLS*CELL_PX + PAD.r;
+const CANVAS_H = PAD.t + ROWS*CELL_PX + PAD.b;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d');
+canvas.width  = CANVAS_W * DPR;
+canvas.height = CANVAS_H * DPR;
+canvas.style.aspectRatio = CANVAS_W + ' / ' + CANVAS_H;
+
+const PALETTE = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6',
+                 '#ec4899','#14b8a6','#a3e635','#f43f5e','#ffffff','#92400e'];
+
+const SCHEMES = {
+  rainbow:  ['#8b5cf6','#3b82f6','#22c55e','#eab308','#f97316','#ef4444'],
+  rainbow2: ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'],
+  green:    ['#166534','#15803d','#16a34a','#22c55e','#4ade80','#86efac'],
+};
+
+const state = {
+  originX: 522, originY: 553,
+  anchor: 'center',
+  outputMode: 'corner',
+  color: '#22c55e',
+  eraser: false,
+  showCenters: true,
+  showCoords: true,
+  houses: new Map(),
+  hover: null, hoverHouse: null,
+  painting: false, paintMode: null, lastPaintKey: null,
+};
+const history = [];
+const key = (c, r) => c + ',' + r;
+const centerCol = (COLS - HOUSE) / 2;   // 21 — левый угол центрального домика
+
+function cellLowerLeft(c, r){
+  return [PAD.l + c*CELL_PX, PAD.t + (ROWS - r - 1)*CELL_PX];
+}
+function houseBox(h){
+  return [PAD.l + h.c*CELL_PX,
+          PAD.t + (ROWS - h.r - HOUSE - 1)*CELL_PX,
+          HOUSE*CELL_PX, HOUSE*CELL_PX];
+}
+function findHouseAt(c, r){
+  for (const h of state.houses.values()){
+    if (c >= h.c && c <= h.c + HOUSE - 1 &&
+        r >= h.r && r <= h.r + HOUSE - 1) return h;
+  }
+  return null;
+}
+function cornerFromCell(cell){
+  return state.anchor === 'center'
+    ? { c: cell.c - 1, r: cell.r - 1 }
+    : { c: cell.c, r: cell.r };
+}
+function canPlace(c, r){
+  return c >= 0 && c + HOUSE <= COLS && r >= 0 && r + HOUSE <= ROWS;
+}
+function houseCoords(h){
+  const x = state.originX + h.c;
+  const y = state.originY + h.r;
+  return {
+    corner:  { x, y },
+    midcell: { x: x + 1, y: y + 1 },
+    center:  { x: x + 1.5, y: y + 1.5 },
+  };
+}
+function roundRectPath(x, y, w, h, r){
+  if (r > w/2) r = w/2;
+  if (r > h/2) r = h/2;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y,     x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x,     y + h, r);
+  ctx.arcTo(x,     y + h, x,     y,     r);
+  ctx.arcTo(x,     y,     x + w, y,     r);
+  ctx.closePath();
+}
+
+let rafPending = false;
+function scheduleDraw(){
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; draw(); });
+}
+
+function draw(){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+  ctx.fillStyle = '#0a1526';
+  ctx.fillRect(PAD.l, PAD.t, COLS*CELL_PX, ROWS*CELL_PX);
+
+  for (let c = 0; c <= COLS; c++){
+    const x = PAD.l + c*CELL_PX + 0.5;
+    ctx.strokeStyle = (c % HOUSE === 0)
+      ? 'rgba(56,189,248,.28)' : 'rgba(56,189,248,.07)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, PAD.t + ROWS*CELL_PX); ctx.stroke();
+  }
+  for (let r = 0; r <= ROWS; r++){
+    const y = PAD.t + r*CELL_PX + 0.5;
+    ctx.strokeStyle = (r % HOUSE === 0)
+      ? 'rgba(56,189,248,.28)' : 'rgba(56,189,248,.07)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(PAD.l + COLS*CELL_PX, y); ctx.stroke();
+  }
+
+  for (const h of state.houses.values()) drawHouse(h);
+
+  if (state.hover){
+    if (state.hoverHouse) drawHouseOutline(state.hoverHouse);
+    else {
+      const corner = cornerFromCell(state.hover);
+      if (canPlace(corner.c, corner.r)) drawHousePreview(corner);
+      else drawInvalidHover(state.hover);
+    }
+  }
+  if (state.showCoords) drawAxes();
+}
+
+function drawHouse(h){
+  const [x, y, w, hgt] = houseBox(h);
+  ctx.fillStyle = h.color;
+  roundRectPath(x + 1, y + 1, w - 2, hgt - 2, 3);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.55)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  if (state.showCenters){
+    const cx = x + w/2, cy = y + hgt/2;
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(cx, cy, 1.3, 0, Math.PI*2); ctx.fill();
+  }
+}
+function drawHouseOutline(h){
+  const [x, y, w, hgt] = houseBox(h);
+  ctx.strokeStyle = '#f87171';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4,4]);
+  roundRectPath(x + 2, y + 2, w - 4, hgt - 4, 3);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+function drawHousePreview(corner){
+  const [x, y, w, hgt] = houseBox({ c: corner.c, r: corner.r });
+  ctx.globalAlpha = 0.45;
+  ctx.fillStyle = state.color;
+  roundRectPath(x + 1, y + 1, w - 2, hgt - 2, 3);
+  ctx.fill();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = state.color;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([3,3]);
+  roundRectPath(x + 1, y + 1, w - 2, hgt - 2, 3);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+}
+function drawInvalidHover(cell){
+  const [sx, sy] = cellLowerLeft(cell.c, cell.r);
+  ctx.globalAlpha = 0.45;
+  ctx.fillStyle = '#f87171';
+  ctx.fillRect(sx, sy - CELL_PX, CELL_PX, CELL_PX);
+  ctx.globalAlpha = 1;
+}
+function drawAxes(){
+  ctx.fillStyle = '#8ba0bd';
+  ctx.font = '10px ui-monospace,monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let c = 0; c <= COLS; c += HOUSE*2){
+    const x = PAD.l + c*CELL_PX + CELL_PX*1.5;
+    if (x > CANVAS_W - PAD.r) continue;
+    ctx.fillText(String(state.originX + c), x, PAD.t + ROWS*CELL_PX + 5);
+  }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let r = 0; r <= ROWS; r += HOUSE*2){
+    const y = PAD.t + (ROWS - r - 1.5)*CELL_PX;
+    if (y < PAD.t) continue;
+    ctx.fillText(String(state.originY + r), PAD.l - 5, y);
+  }
+}
+
+/* ============== ГЕНЕРАЦИЯ ============== */
+function placeRow(cStart, r, w, color){
+  if (r < 0 || r + HOUSE > ROWS) return;
+  for (let i = 0; i < w; i++){
+    const c = cStart + i*HOUSE;
+    if (c < 0 || c + HOUSE > COLS) continue;
+    state.houses.set(key(c, r), { c, r, color });
+  }
+}
+
+function buildTree(opts){
+  state.houses.clear();
+  const { tiers, rowsPerTier, topWidth, expansion, palette,
+          trunkOn, trunkCount, trunkColor } = opts;
+
+  let row = 0;
+  if (trunkOn && trunkCount > 0){
+    for (let i = 0; i < trunkCount; i++){
+      if (canPlace(centerCol, row)){
+        state.houses.set(key(centerCol, row),
+          { c: centerCol, r: row, color: trunkColor });
+      }
+      row += HOUSE;
+    }
+  }
+
+  // ВАЖНО: t=0 — нижний ярус (самый широкий),
+  // t=tiers-1 — верхний (самый узкий = topWidth)
+  for (let t = 0; t < tiers; t++){
+    const w = topWidth + (tiers - 1 - t)*expansion;
+    const cStart = Math.round(centerCol + (HOUSE - w*HOUSE)/2);
+    const color = palette[t % palette.length];
+    for (let j = 0; j < rowsPerTier; j++){
+      placeRow(cStart, row, w, color);
+      row += HOUSE;
+    }
+  }
+
+  scheduleDraw();
+  updateOutputs();
+}
+
+/* ============== ПРЕСЕТЫ (все влазят, снизу широко, сверху узко) ============== */
+const PRESETS = {
+  classic: { tiers: 5, rowsPerTier: 2, topWidth: 1, expansion: 2,
+             palette: SCHEMES.green,
+             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
+  rainbow: { tiers: 6, rowsPerTier: 2, topWidth: 1, expansion: 2,
+             palette: SCHEMES.rainbow,
+             trunkOn: false, trunkCount: 0, trunkColor: '#92400e' },
+  slim:    { tiers: 7, rowsPerTier: 1, topWidth: 1, expansion: 2,
+             palette: SCHEMES.green,
+             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
+  wide:    { tiers: 4, rowsPerTier: 3, topWidth: 3, expansion: 2,
+             palette: SCHEMES.green,
+             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
+  mini:    { tiers: 3, rowsPerTier: 1, topWidth: 1, expansion: 2,
+             palette: SCHEMES.rainbow2,
+             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
+  mono:    { tiers: 6, rowsPerTier: 2, topWidth: 1, expansion: 2,
+             palette: ['#22c55e'],
+             trunkOn: true, trunkCount: 2, trunkColor: '#92400e' },
+  big:     { tiers: 6, rowsPerTier: 2, topWidth: 1, expansion: 2,
+             palette: SCHEMES.green,
+             trunkOn: true, trunkCount: 2, trunkColor: '#92400e' },
+  max:     { tiers: 7, rowsPerTier: 1, topWidth: 1, expansion: 2,
+             palette: SCHEMES.rainbow,
+             trunkOn: false, trunkCount: 0, trunkColor: '#92400e' },
+};
+
+function applyPreset(name){
+  pushHistory();
+  buildTree(PRESETS[name]);
+}
+
+function randomTree(){
+  pushHistory();
+  const schemeKeys = Object.keys(SCHEMES);
+  const scheme = SCHEMES[schemeKeys[Math.floor(Math.random()*schemeKeys.length)]];
+  const shuffle = a => a.slice().sort(() => Math.random() - 0.5);
+  const palette = Math.random() < 0.3
+    ? ['#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')]
+    : shuffle(scheme).slice(0, 3 + Math.floor(Math.random()*4));
+
+  // expansion всегда чётное → все ряды нечётной ширины, без дрожания
+  const expansion = Math.random() < 0.65 ? 2 : 4;
+  let tiers = 3 + Math.floor(Math.random()*7);
+  if (expansion === 4) tiers = Math.min(tiers, 4);   // иначе не влезает
+
+  buildTree({
+    tiers,
+    rowsPerTier: Math.random() < 0.5 ? 1 : 2,
+    topWidth: Math.random() < 0.6 ? 1 : 3,
+    expansion, palette,
+    trunkOn: Math.random() < 0.8,
+    trunkCount: 1 + Math.floor(Math.random()*3),
+    trunkColor: '#92400e',
+  });
+}
+
+function readGenParams(){
+  const gv = id => parseFloat(document.getElementById(id).value);
+  let topW = Math.max(1, Math.round(gv('genTopW') || 1));
+  if (topW % 2 === 0) topW++;
+  let exp = Math.max(0, Math.round(gv('genExp') || 0));
+  if (exp % 2 !== 0) exp++;
+  return {
+    tiers: Math.max(1, Math.min(20, Math.round(gv('genTiers') || 6))),
+    rowsPerTier: Math.max(1, Math.min(10, Math.round(gv('genRows') || 2))),
+    topWidth: topW, expansion: exp,
+    scheme: document.getElementById('genScheme').value,
+    monoColor: document.getElementById('genMonoColor').value,
+    trunkOn: document.getElementById('genTrunkOn').checked,
+    trunkCount: Math.max(0, Math.min(10, Math.round(gv('genTrunkCount') || 0))),
+    trunkColor: document.getElementById('genTrunkColor').value,
+  };
+}
+
+function generateCustom(){
+  pushHistory();
+  const p = readGenParams();
+  const palette = p.scheme === 'mono' ? [p.monoColor] : SCHEMES[p.scheme];
+  buildTree({
+    tiers: p.tiers, rowsPerTier: p.rowsPerTier,
+    topWidth: p.topWidth, expansion: p.expansion,
+    palette,
+    trunkOn: p.trunkOn, trunkCount: p.trunkCount, trunkColor: p.trunkColor,
+  });
+  updateGenInfo();
+}
+
+function updateGenInfo(){
+  const p = readGenParams();
+  const trunkCells = p.trunkOn ? p.trunkCount*HOUSE : 0;
+  const treeCells = p.tiers * p.rowsPerTier * HOUSE;
+  const totalH = trunkCells + treeCells;
+  const widest = p.topWidth + (p.tiers - 1)*p.expansion;
+  const totalW = widest * HOUSE;
+
+  const info = document.getElementById('genInfo');
+  const problems = [];
+  if (totalH > ROWS) problems.push(`высота ${totalH} > ${ROWS}`);
+  if (totalW > COLS) problems.push(`ширина ${totalW} > ${COLS}`);
+
+  if (problems.length){
+    info.classList.add('warn');
+    info.textContent = '⚠ Не влезает: ' + problems.join(', ');
+  } else {
+    info.classList.remove('warn');
+    info.textContent = `Высота: ${totalH}/${ROWS} кл · Ширина: ${totalW}/${COLS} кл`;
+  }
+}
+
+function pushHistory(){
+  history.push(new Map(state.houses));
+  if (history.length > 100) history.shift();
+}
+function undo(){
+  const prev = history.pop();
+  if (!prev) return;
+  state.houses = prev;
+  scheduleDraw(); updateOutputs();
+}
+
+function cellFromEvent(e){
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) / rect.width  * CANVAS_W;
+  const py = (e.clientY - rect.top ) / rect.height * CANVAS_H;
+  const gx = px - PAD.l, gy = py - PAD.t;
+  if (gx < 0 || gx >= COLS*CELL_PX || gy < 0 || gy >= ROWS*CELL_PX) return null;
+  return { c: Math.floor(gx / CELL_PX), r: ROWS - 1 - Math.floor(gy / CELL_PX) };
+}
+function doPaint(cell){
+  if (state.paintMode === 'place'){
+    const corner = cornerFromCell(cell);
+    if (!canPlace(corner.c, corner.r)) return;
+    const k = key(corner.c, corner.r);
+    if (state.houses.has(k) || state.lastPaintKey === k) return;
+    state.houses.set(k, { c: corner.c, r: corner.r, color: state.color });
+    state.lastPaintKey = k;
+  } else {
+    const h = findHouseAt(cell.c, cell.r);
+    if (!h) return;
+    const k = key(h.c, h.r);
+    if (state.lastPaintKey === k) return;
+    state.houses.delete(k);
+    state.lastPaintKey = k;
+  }
+}
+
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { canvas.setPointerCapture(e.pointerId); } catch(_){}
+  const cell = cellFromEvent(e);
+  if (!cell) return;
+  pushHistory();
+  state.painting = true;
+  state.lastPaintKey = null;
+  const existing = findHouseAt(cell.c, cell.r);
+  state.paintMode = (e.button === 2 || state.eraser || existing) ? 'delete' : 'place';
+  doPaint(cell);
+  scheduleDraw(); updateOutputs();
+});
+canvas.addEventListener('pointermove', e => {
+  const cell = cellFromEvent(e);
+  state.hover = cell;
+  state.hoverHouse = cell ? findHouseAt(cell.c, cell.r) : null;
+  if (state.painting && cell){ doPaint(cell); updateOutputs(); }
+  scheduleDraw();
+});
+canvas.addEventListener('pointerup',     () => { state.painting = false; state.paintMode = null; });
+canvas.addEventListener('pointercancel', () => { state.painting = false; state.paintMode = null; });
+canvas.addEventListener('pointerleave',  () => {
+  state.painting = false; state.paintMode = null;
+  state.hover = null; state.hoverHouse = null; scheduleDraw();
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+const tbl  = document.getElementById('tbl');
+const list = document.getElementById('list');
+const stat = document.getElementById('stat');
+
+function updateOutputs(){
+  const houses = [...state.houses.values()];
+  if (!houses.length){
+    stat.innerHTML = '<span>Поле пустое — выбери ёлку слева или рисуй сам</span>';
+    tbl.innerHTML = ''; list.value = '';
+    return;
+  }
+  houses.sort((a, b) => a.r - b.r || a.c - b.c);
+
+  let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
+  for (const h of houses){
+    if (h.c < minC) minC = h.c;
+    if (h.c + HOUSE > maxC) maxC = h.c + HOUSE;
+    if (h.r < minR) minR = h.r;
+    if (h.r + HOUSE > maxR) maxR = h.r + HOUSE;
+  }
+  const gx1 = state.originX + minC, gx2 = state.originX + maxC;
+  const gy1 = state.originY + minR, gy2 = state.originY + maxR;
+
+  stat.innerHTML =
+    '<span>Домиков: <b>' + houses.length + '</b></span>' +
+    '<span>X: <b>' + gx1 + '…' + gx2 + '</b> (' + (gx2-gx1) + ' кл)</span>' +
+    '<span>Y: <b>' + gy1 + '…' + gy2 + '</b> (' + (gy2-gy1) + ' кл)</span>' +
+    '<span>Габарит: <b>' + (gx2-gx1) + '×' + (gy2-gy1) + '</b></span>';
+
+  const byY = new Map();
+  for (const h of houses){
+    const y = state.originY + h.r;
+    if (!byY.has(y)) byY.set(y, []);
+    byY.get(y).push(h);
+  }
+  const ys = [...byY.keys()].sort((a,b) => a-b);
+
+  let html = '<thead><tr><th>Y</th><th>Цвет</th><th>X от</th><th>X до</th><th>шт.</th></tr></thead><tbody>';
+  for (const y of ys){
+    const arr = byY.get(y).sort((a,b) => a.c - b.c);
+    const xs = arr.map(h => state.originX + h.c);
+    const same = arr.every(h => h.color === arr[0].color);
+    const swatch = same
+      ? '<span class="sw-mini" style="background:' + arr[0].color + '"></span>'
+      : '<span>~</span>';
+    html += '<tr><td class="mono">' + y + '</td><td>' + swatch +
+      '</td><td class="mono">' + Math.min(...xs) + '</td><td class="mono">' +
+      Math.max(...xs) + '</td><td>' + arr.length + '</td></tr>';
+  }
+  html += '</tbody>';
+  tbl.innerHTML = html;
+
+  const mode = state.outputMode;
+  list.value = houses.map(h => {
+    const p = houseCoords(h)[mode];
+    return p.x + ', ' + p.y;
+  }).join('\n');
+}
+
+const paletteEl = document.getElementById('palette');
+const customColorEl = document.getElementById('customColor');
+PALETTE.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.dataset.color = c; b.style.background = c;
+  b.addEventListener('click', () => setColor(c));
+  paletteEl.appendChild(b);
+});
+function setColor(c){
+  state.color = c; state.eraser = false;
+  document.getElementById('eraserBtn').classList.remove('on');
+  document.querySelectorAll('.swatch').forEach(s =>
+    s.classList.toggle('active', s.dataset.color === c));
+  try { customColorEl.value = c; } catch(_){}
+  scheduleDraw();
+}
+customColorEl.addEventListener('input', e => setColor(e.target.value));
+
+document.getElementById('ox').addEventListener('input', e => {
+  state.originX = parseInt(e.target.value) || 0;
+  scheduleDraw(); updateOutputs();
+});
+document.getElementById('oy').addEventListener('input', e => {
+  state.originY = parseInt(e.target.value) || 0;
+  scheduleDraw(); updateOutputs();
+});
+document.getElementById('anchor').addEventListener('change', e => state.anchor = e.target.value);
+document.getElementById('outputMode').addEventListener('change', e => {
+  state.outputMode = e.target.value; updateOutputs();
+});
+document.getElementById('showCenters').addEventListener('change', e => {
+  state.showCenters = e.target.checked; scheduleDraw();
+});
+document.getElementById('showCoords').addEventListener('change', e => {
+  state.showCoords = e.target.checked; scheduleDraw();
+});
+
+document.querySelectorAll('[data-tree]').forEach(b =>
+  b.addEventListener('click', () => applyPreset(b.dataset.tree)));
+document.getElementById('randomBtn').addEventListener('click', randomTree);
+document.getElementById('genBtn').addEventListener('click', generateCustom);
+['genTiers','genRows','genTopW','genExp','genTrunkCount'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateGenInfo));
+
+document.getElementById('eraserBtn').addEventListener('click', e => {
+  state.eraser = !state.eraser;
+  e.currentTarget.classList.toggle('on', state.eraser);
+  scheduleDraw();
+});
+document.getElementById('undoBtn').addEventListener('click', undo);
+document.getElementById('clearBtn').addEventListener('click', () => {
+  pushHistory(); state.houses.clear();
+  scheduleDraw(); updateOutputs();
+});
+document.getElementById('copyBtn').addEventListener('click', async e => {
+  try { await navigator.clipboard.writeText(list.value); }
+  catch(_){ list.select(); document.execCommand('copy'); }
+  const btn = e.currentTarget, old = btn.textContent;
+  btn.textContent = '✓ Скопировано';
+  setTimeout(() => { btn.textContent = old; }, 1200);
+});
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' ||
+      e.target.tagName === 'SELECT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
+    e.preventDefault(); undo(); return;
+  }
+  if (e.key.toLowerCase() === 'e'){
+    const btn = document.getElementById('eraserBtn');
+    state.eraser = !state.eraser;
+    btn.classList.toggle('on', state.eraser);
+    scheduleDraw();
+  }
+  if (e.key.toLowerCase() === 'r') randomTree();
+  if (e.key === 'Delete'){
+    pushHistory(); state.houses.clear();
+    scheduleDraw(); updateOutputs();
+  }
+});
+
+setColor('#22c55e');
+updateGenInfo();
+scheduleDraw();
+updateOutputs();
+
+})();
+</script>
+</body>
+</html>
