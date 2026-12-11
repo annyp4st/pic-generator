@@ -2,92 +2,308 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Генератор ёлок из домиков 3×3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ёлки 3×3 — полный редактор</title>
 <style>
-:root{--bg:#0b1220;--panel:#111c2e;--line:#1f2d44;--text:#e2e8f0;
-      --muted:#8ba0bd;--accent:#38bdf8;--warn:#f87171}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{display:grid;grid-template-columns:310px minmax(0,1fr) 360px;
-     gap:14px;padding:14px;align-items:start}
-@media(max-width:1250px){.app{grid-template-columns:310px minmax(0,1fr)}
-  .panel.out{grid-column:1/-1}}
-@media(max-width:800px){.app{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);
-       border-radius:14px;padding:14px}
-h2{font-size:12px;margin:0 0 12px;letter-spacing:.08em;
-   text-transform:uppercase;color:var(--muted);font-weight:700}
-h3{font-size:11px;margin:16px 0 8px;color:var(--muted);
-   text-transform:uppercase;letter-spacing:.06em;font-weight:700}
-label.f{display:block;font-size:11px;color:var(--muted);margin:0 0 4px}
-input[type=number],select{width:100%;padding:7px 9px;border-radius:9px;
-  border:1px solid var(--line);background:#0a1526;color:var(--text);
-  font-size:13px;font-family:inherit}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.swatch{aspect-ratio:1;border-radius:8px;border:2px solid transparent;
-        cursor:pointer;padding:0}
-.swatch.active{border-color:#fff;box-shadow:0 0 0 2px rgba(56,189,248,.7)}
-.btn{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);
-     background:#16233a;color:var(--text);font-size:13px;font-weight:600;
-     cursor:pointer;font-family:inherit;transition:.15s}
-.btn:hover{background:#1c2c48}
-.btn.primary{background:var(--accent);color:#08111f;border-color:transparent}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.on{background:var(--accent);color:#08111f;border-color:transparent}
-.btn.sm{padding:7px;font-size:12px;font-weight:500}
-.row{display:flex;gap:8px;margin-top:8px}
-.row .btn{width:auto;flex:1}
-canvas{display:block;width:100%;height:auto;max-width:720px;margin:0 auto;
-       background:#0a1526;border-radius:14px;cursor:crosshair;
-       touch-action:none}
-.stage{display:flex;flex-direction:column;gap:10px;min-width:0}
-.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);
-      background:var(--panel);border:1px solid var(--line);
-      border-radius:12px;padding:10px 14px}
-.stat b{color:var(--text);font-weight:700}
-.hint{font-size:11px;color:var(--muted);line-height:1.6}
-.hint kbd{background:#16233a;border:1px solid var(--line);border-radius:5px;
-          padding:1px 5px;font-family:ui-monospace,monospace;font-size:10px}
-.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.preset-grid .btn{padding:8px 6px;font-size:11px;text-align:center;
-  line-height:1.2;font-weight:500}
-.preset-grid .btn.wide{grid-column:1/-1}
-.gen-info{font-size:11px;color:var(--muted);margin-top:6px;
-          padding:6px 8px;background:#0a1526;border-radius:8px;
-          font-family:ui-monospace,monospace}
-.gen-info.warn{color:var(--warn);background:rgba(248,113,113,.08)}
-.scroll{max-height:340px;overflow:auto;border-radius:8px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:center}
-th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;
-   letter-spacing:.05em;position:sticky;top:0;background:var(--panel)}
-td.mono{font-family:ui-monospace,monospace;font-size:11px}
-textarea{width:100%;height:150px;background:#0a1526;color:var(--muted);
-  border:1px solid var(--line);border-radius:10px;padding:9px;
-  font:12px/1.5 ui-monospace,monospace;resize:vertical;margin-top:8px}
-.chk{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:8px;
-     cursor:pointer;user-select:none}
-.chk input{accent-color:var(--accent);width:15px;height:15px}
-.sw-mini{display:inline-block;width:12px;height:12px;border-radius:3px;
-         vertical-align:middle}
-.section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-details>summary{cursor:pointer;font-size:11px;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.06em;font-weight:700;
-  padding:6px 0;outline:none;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary::before{content:'▸ ';display:inline-block;transition:.15s}
-details[open]>summary::before{transform:rotate(90deg)}
+:root{
+  --bg:#0b1220; --panel:#111c2e; --line:#1f2d44;
+  --text:#e2e8f0; --muted:#8ba0bd; --accent:#38bdf8;
+  --danger:#f87171; --ok:#22c55e; --label:#fbbf24;
+  --radius:12px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:14px; overscroll-behavior:none;
+}
+
+.app{
+  display:grid;
+  grid-template-columns:280px minmax(0,1fr) 300px;
+  gap:12px; padding:12px; min-height:100vh;
+}
+.stage{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.side{
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); padding:12px;
+  display:flex; flex-direction:column; gap:12px; min-width:0;
+}
+
+@media (max-width: 1000px){
+  .app{
+    grid-template-columns:1fr; padding:8px;
+    padding-bottom:calc(80px + env(safe-area-inset-bottom));
+    gap:8px;
+  }
+  .stage{ order:1; } .side{ order:2; } .coords{ order:3; }
+  .stage .viewport{ height:55vh; min-height:260px; flex:none; }
+  .side, .coords{ padding:10px; }
+  .btn{ min-height:44px; font-size:14px; }
+  .preset-grid{ grid-template-columns:repeat(3,1fr); }
+  .swatch{ min-height:40px; }
+}
+
+.origin-bar{
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 10px; font-size:13px;
+}
+.origin-bar label{ color:var(--muted); font-size:12px; }
+.origin-bar input{
+  width:78px; padding:6px 8px; border-radius:8px;
+  border:1px solid var(--line); background:#0a1526; color:var(--text);
+  font-size:14px; font-family:ui-monospace,monospace;
+  -moz-appearance:textfield;
+}
+.origin-bar input::-webkit-outer-spin-button,
+.origin-bar input::-webkit-inner-spin-button{
+  -webkit-appearance:none; margin:0;
+}
+
+.viewport{
+  background:#0a1526; border:1px solid var(--line);
+  border-radius:var(--radius); overflow:auto;
+  display:flex; min-height:0; position:relative;
+  overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+}
+.viewport canvas{
+  display:block; margin:auto; flex-shrink:0;
+  touch-action:none; user-select:none;
+  cursor:crosshair; image-rendering:pixelated;
+}
+
+.zoombar{
+  display:flex; align-items:center; gap:6px;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); padding:6px 8px; overflow-x:auto;
+}
+.zoombar .spacer{ flex:1; }
+.zoombar .sep{
+  width:1px; height:24px; background:var(--line); margin:0 4px;
+}
+.zbtn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:40px; height:38px; padding:0 10px;
+  border-radius:9px; border:1px solid var(--line);
+  background:#16233a; color:var(--text);
+  font-size:15px; font-weight:600; font-family:inherit;
+  cursor:pointer; user-select:none; transition:.12s; white-space:nowrap;
+}
+.zbtn:hover{ background:#1c2c48; }
+.zbtn:active{ transform:scale(.95); }
+.zbtn.active{ background:var(--accent); color:#08111f; border-color:transparent; }
+.zbtn.primary{ background:var(--accent); color:#08111f; border-color:transparent; }
+.zbtn.primary:hover{ filter:brightness(1.08); }
+#zoomLabel{ min-width:56px; font-size:12px; font-family:ui-monospace,monospace; }
+
+.stat{
+  display:flex; gap:14px; flex-wrap:wrap;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 12px;
+  font-size:12px; color:var(--muted);
+}
+.stat b{ color:var(--text); font-weight:700; }
+
+h3{
+  font-size:11px; margin:0 0 8px; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.06em; font-weight:700;
+}
+h3:not(:first-child){ margin-top:12px; }
+details{ margin-top:10px; }
+details>summary{
+  cursor:pointer; font-size:11px; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.06em; font-weight:700;
+  padding:6px 0; outline:none; list-style:none; user-select:none;
+  display:flex; align-items:center;
+}
+details>summary::-webkit-details-marker{ display:none; }
+details>summary::before{
+  content:'▸'; display:inline-block; margin-right:6px; transition:.15s;
+}
+details[open]>summary::before{ transform:rotate(90deg); }
+
+label.f{
+  display:block; font-size:11px; color:var(--muted);
+  margin:8px 0 4px; font-weight:500;
+}
+input[type=number],input[type=text],select{
+  width:100%; padding:7px 9px; border-radius:9px;
+  border:1px solid var(--line); background:#0a1526;
+  color:var(--text); font-size:13px; font-family:inherit;
+}
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.row{ display:flex; gap:8px; margin-top:8px; }
+.row>*{ flex:1; }
+
+.btn{
+  width:100%; padding:9px; border-radius:10px;
+  border:1px solid var(--line); background:#16233a;
+  color:var(--text); font-size:13px; font-weight:600;
+  font-family:inherit; cursor:pointer; transition:.12s;
+}
+.btn:hover{ background:#1c2c48; }
+.btn:active{ transform:scale(.97); }
+.btn.primary{ background:var(--accent); color:#08111f; border-color:transparent; }
+.btn.primary:hover{ filter:brightness(1.08); }
+.btn.on{ background:var(--accent); color:#08111f; border-color:transparent; }
+.btn.sm{ padding:8px 6px; font-size:11px; font-weight:500; text-align:center; line-height:1.2; }
+
+.preset-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.preset-grid .btn.wide{ grid-column:1/-1; }
+
+.palette{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+.swatch{
+  aspect-ratio:1; border-radius:8px;
+  border:2px solid transparent; cursor:pointer; padding:0; transition:.12s;
+}
+.swatch.active{ border-color:#fff; box-shadow:0 0 0 2px rgba(56,189,248,.7); }
+
+.chk{
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; margin-top:8px;
+  cursor:pointer; user-select:none; padding:4px 0;
+}
+.chk input{ accent-color:var(--accent); width:16px; height:16px; }
+
+.scroll{ max-height:260px; overflow:auto; border-radius:8px; }
+@media (max-width:1000px){ .scroll{ max-height:180px; } }
+table{ width:100%; border-collapse:collapse; font-size:12px; }
+th,td{ border-bottom:1px solid var(--line); padding:5px 6px; text-align:center; }
+th{
+  color:var(--muted); font-weight:600; font-size:10px;
+  text-transform:uppercase; letter-spacing:.05em;
+  position:sticky; top:0; background:var(--panel);
+}
+td.mono{ font-family:ui-monospace,monospace; font-size:11px; }
+.sw-mini{ display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:middle; }
+
+textarea{
+  width:100%; height:140px;
+  background:#0a1526; color:var(--muted);
+  border:1px solid var(--line); border-radius:10px;
+  padding:9px; font:12px/1.5 ui-monospace,monospace;
+  resize:vertical; margin-top:8px;
+}
+
+.gen-info{
+  font-size:11px; color:var(--muted); margin-top:6px;
+  padding:6px 8px; background:#0a1526; border-radius:8px;
+  font-family:ui-monospace,monospace;
+}
+.gen-info.warn{ color:var(--danger); background:rgba(248,113,113,.08); }
+
+.minimap{
+  position:absolute; bottom:10px; right:10px;
+  background:rgba(10,21,38,.94);
+  border:1px solid var(--line);
+  border-radius:10px; padding:4px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
+  cursor:pointer; z-index:5; transition:opacity .15s;
+}
+.minimap.hidden{ opacity:0; pointer-events:none; }
+.minimap canvas{ display:block; border-radius:6px; }
+
+.toast{
+  position:fixed; bottom:100px; left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#0ea5e9; color:#08111f;
+  padding:10px 18px; border-radius:24px;
+  font-size:13px; font-weight:600;
+  box-shadow:0 8px 24px rgba(14,165,233,.4);
+  opacity:0; pointer-events:none; transition:.25s; z-index:100;
+  max-width:90vw; text-align:center;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+.mobile-actions{
+  display:none; position:fixed;
+  bottom:0; left:0; right:0;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:var(--panel); border-top:1px solid var(--line);
+  gap:8px; z-index:50;
+}
+.mobile-actions .zbtn{ min-width:52px; height:46px; font-size:18px; flex:none; }
+.mobile-actions .copy{ flex:1; height:46px; font-size:14px; }
+@media (max-width:1000px){ .mobile-actions{ display:flex; } }
+
+.hint{ font-size:11px; color:var(--muted); line-height:1.6; }
+.hint kbd{
+  background:#16233a; border:1px solid var(--line);
+  border-radius:4px; padding:1px 5px;
+  font-family:ui-monospace,monospace; font-size:10px;
+}
+
+.search-row{
+  display:flex; gap:6px; align-items:center;
+  background:#0a1526; border:1px solid var(--line);
+  border-radius:9px; padding:4px 8px;
+}
+.search-row svg{ flex:0 0 16px; color:var(--muted); }
+.search-row input{
+  flex:1; border:none; background:transparent; color:var(--text);
+  font-size:13px; padding:4px 0; font-family:ui-monospace,monospace;
+  outline:none; text-transform:uppercase;
+}
+.search-row input::placeholder{ color:var(--muted); text-transform:none; }
+.search-row .clear{
+  border:none; background:transparent; color:var(--muted);
+  cursor:pointer; font-size:14px; padding:2px 4px;
+}
+.search-row .clear:hover{ color:var(--text); }
 </style>
 </head>
 <body>
+
 <div class="app">
 
-  <aside class="panel">
-    <h2>Домики 3×3</h2>
+  <main class="stage">
+
+    <div class="origin-bar">
+      <label>Отсчёт от</label>
+      <label>X</label>
+      <input id="ox" type="number" inputmode="numeric" value="522">
+      <label>Y</label>
+      <input id="oy" type="number" inputmode="numeric" value="553">
+      <span class="hint" style="margin-left:auto;white-space:nowrap">левый нижний угол</span>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <canvas id="cv"></canvas>
+      <div class="minimap hidden" id="minimapWrap">
+        <canvas id="minimapCv" width="140" height="140"></canvas>
+      </div>
+    </div>
+
+    <div class="zoombar">
+      <button class="zbtn active" data-mode="paint" title="Рисовать">✏️</button>
+      <button class="zbtn" data-mode="pan" title="Перемещение">✋</button>
+      <button class="zbtn" data-mode="info" title="Инфо о домике">ℹ️</button>
+      <span class="sep"></span>
+      <button class="zbtn" id="zoomOutBtn">−</button>
+      <button class="zbtn" id="zoomFitBtn"><span id="zoomLabel">100%</span></button>
+      <button class="zbtn" id="zoomInBtn">+</button>
+      <button class="zbtn" id="zoomResetBtn">1:1</button>
+      <span class="spacer"></span>
+      <button class="zbtn" id="undoBtn" title="Отмена">↶</button>
+      <button class="zbtn" id="redoBtn" title="Повтор">↷</button>
+    </div>
+
+    <div class="stat" id="stat"></div>
+  </main>
+
+  <aside class="side">
+
+    <h3>🔎 Найти метку</h3>
+    <div class="search-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchLabel" placeholder="напр. C5">
+      <button class="clear" id="searchClear" title="Очистить">✕</button>
+    </div>
+    <div class="hint" id="searchHint" style="margin-top:6px">
+      Буквы = столбцы (A..O по X), цифры = ряды (1..15 по Y).
+    </div>
 
     <h3>🌲 Готовые ёлки</h3>
     <div class="preset-grid">
@@ -99,40 +315,38 @@ details[open]>summary::before{transform:rotate(90deg)}
       <button class="btn sm" data-tree="mono">Одноцветная</button>
       <button class="btn sm" data-tree="big">Большая</button>
       <button class="btn sm" data-tree="max">Максимум</button>
-      <button class="btn sm primary wide" id="randomBtn">🎲 Случайная ёлка</button>
+      <button class="btn sm primary wide" id="randomBtn">🎲 Случайная</button>
     </div>
 
-    <details style="margin-top:14px">
+    <details>
       <summary>Свои параметры</summary>
-      <div class="grid2" style="margin-top:8px">
+      <div class="grid2">
         <div><label class="f">Ярусов</label>
           <input type="number" id="genTiers" value="6" min="1" max="20"></div>
-        <div><label class="f">Строк в ярусе</label>
+        <div><label class="f">Строк</label>
           <input type="number" id="genRows" value="2" min="1" max="10"></div>
       </div>
-      <div class="grid2" style="margin-top:8px">
+      <div class="grid2">
         <div><label class="f">Верхушка</label>
           <input type="number" id="genTopW" value="1" min="1" step="2"></div>
         <div><label class="f">Расширение</label>
           <input type="number" id="genExp" value="2" min="0" step="2"></div>
       </div>
-      <label class="f" style="margin-top:10px">Схема цветов</label>
+      <label class="f">Цвета</label>
       <select id="genScheme">
         <option value="rainbow">Радуга (снизу фиолет.)</option>
         <option value="rainbow2">Радуга (снизу красный)</option>
         <option value="green">Зелёная</option>
         <option value="mono">Один цвет</option>
       </select>
-      <div class="row" style="margin-top:6px">
+      <div class="row">
         <input type="color" id="genMonoColor" value="#22c55e"
-               style="width:48px;height:36px;padding:2px;border:1px solid var(--line);
+               style="flex:0 0 48px;height:36px;padding:2px;border:1px solid var(--line);
                       border-radius:9px;background:#0a1526;cursor:pointer">
         <button class="btn primary" id="genBtn">Сгенерировать</button>
       </div>
-      <label class="chk" style="margin-top:10px">
-        <input type="checkbox" id="genTrunkOn" checked> Ствол
-      </label>
-      <div class="grid2" style="margin-top:6px">
+      <label class="chk"><input type="checkbox" id="genTrunkOn" checked> Ствол</label>
+      <div class="grid2">
         <div><label class="f">Ствол (шт.)</label>
           <input type="number" id="genTrunkCount" value="2" min="0" max="10"></div>
         <div><label class="f">Цвет</label>
@@ -143,90 +357,88 @@ details[open]>summary::before{transform:rotate(90deg)}
       <div class="gen-info" id="genInfo">—</div>
     </details>
 
-    <div class="section">
-      <h3>✏️ Ручная правка</h3>
-      <div class="palette" id="palette"></div>
-      <div class="row">
-        <button class="btn" id="eraserBtn">Ластик</button>
-        <input type="color" id="customColor" value="#22c55e"
-               style="width:48px;height:36px;padding:2px;border:1px solid var(--line);
-                      border-radius:9px;background:#0a1526;cursor:pointer">
-      </div>
-      <div class="row">
-        <button class="btn" id="clearBtn">Очистить</button>
-        <button class="btn" id="undoBtn">↶ Отмена</button>
-      </div>
+    <h3>✏️ Ручная правка</h3>
+    <div class="palette" id="palette"></div>
+    <div class="row">
+      <button class="btn" id="eraserBtn">Ластик</button>
+      <input type="color" id="customColor" value="#22c55e"
+             style="flex:0 0 48px;height:38px;padding:2px;border:1px solid var(--line);
+                    border-radius:9px;background:#0a1526;cursor:pointer">
+    </div>
+    <div class="row">
+      <button class="btn" id="clearBtn">Очистить</button>
     </div>
 
-    <div class="section">
-      <h3>Смещение сетки</h3>
-      <div class="grid3">
-        <div><label class="f">X угла</label><input type="number" id="ox" value="522"></div>
-        <div><label class="f">Y угла</label><input type="number" id="oy" value="553"></div>
-        <div><label class="f">Клетка</label>
-          <input type="number" value="1" disabled style="opacity:.55"></div>
-      </div>
-    </div>
-
-    <details class="section">
-      <summary>Поведение</summary>
-      <label class="f" style="margin-top:8px">Якорь при клике</label>
+    <details>
+      <summary>Настройки</summary>
+      <label class="f">Якорь при клике</label>
       <select id="anchor">
-        <option value="corner">Угол — левый нижний угол</option>
+        <option value="corner">Угол — левый нижний</option>
         <option value="center" selected>Центр — средняя клетка</option>
       </select>
-      <label class="f" style="margin-top:10px">Формат координат</label>
+      <label class="f">Формат координат</label>
       <select id="outputMode">
         <option value="corner" selected>Угол (x, y)</option>
         <option value="center">Точный центр (+1.5)</option>
         <option value="midcell">Центр-клетка (+1)</option>
       </select>
-      <label class="chk"><input type="checkbox" id="showCenters" checked>Точки-центры</label>
+      <label class="chk"><input type="checkbox" id="showLabels" checked>Метки A1, B2…</label>
+      <label class="chk"><input type="checkbox" id="showCenters">Точки-центры</label>
       <label class="chk"><input type="checkbox" id="showCoords" checked>Координаты на осях</label>
+      <label class="chk"><input type="checkbox" id="snapGrid" checked>Магнит к сетке 3×3</label>
     </details>
 
-    <div class="hint" style="margin-top:14px">
-      <kbd>ЛКМ</kbd> ставить · <kbd>ПКМ</kbd> удалить ·
-      <kbd>Ctrl</kbd>+<kbd>Z</kbd> отмена · <kbd>E</kbd> ластик ·
-      <kbd>Del</kbd> очистить · <kbd>R</kbd> случайная
-    </div>
+    <details>
+      <summary>Помощь</summary>
+      <div class="hint" style="margin-top:6px">
+        <b>Мышь:</b> ЛКМ — ставить, ПКМ — удалить, зажать и вести — линия.<br>
+        <b>Тач:</b> 1 палец — рисовать, 2 пальца — зум и панорама.<br>
+        <b>ℹ️ Инфо:</b> тап по домику копирует метку и координаты в буфер.<br>
+        <b>Клавиши:</b> <kbd>Ctrl</kbd>+<kbd>Z</kbd> отмена, <kbd>Ctrl</kbd>+<kbd>Y</kbd> повтор,
+        <kbd>E</kbd> ластик, <kbd>R</kbd> случайная, <kbd>H</kbd> пан, <kbd>I</kbd> инфо,
+        <kbd>/</kbd> поиск, <kbd>+</kbd>/<kbd>−</kbd> зум.
+      </div>
+    </details>
+
   </aside>
 
-  <main class="stage">
-    <canvas id="cv"></canvas>
-    <div class="stat" id="stat"></div>
-    <div class="hint">Жми кнопки пресетов, чтобы сгенерировать ёлку. Или рисуй сам: клик — поставить, ПКМ — убрать, зажми и веди — линией.</div>
-  </main>
-
-  <aside class="panel out">
-    <h2>Координаты</h2>
+  <aside class="side coords">
+    <h3>Координаты</h3>
     <div class="scroll"><table id="tbl"></table></div>
-    <h3>Список для игры</h3>
     <textarea id="list" readonly></textarea>
     <div class="row">
-      <button class="btn primary" id="copyBtn">Копировать</button>
+      <button class="btn" id="copyCardBtn">📋 Карта + легенда</button>
+      <button class="btn" id="copyStepsBtn">📋 Пошагово</button>
     </div>
+    <button class="btn primary" id="copyBtn" style="margin-top:6px">📋 Только координаты</button>
   </aside>
 
+</div>
+
+<div class="mobile-actions">
+  <button class="zbtn" id="mUndoBtn" title="Отмена">↶</button>
+  <button class="zbtn" id="mRedoBtn" title="Повтор">↷</button>
+  <button class="zbtn primary copy" id="mCopyBtn">📋 Координаты</button>
 </div>
 
 <script>
 (function(){
 'use strict';
 
+/* ============================================================
+   КОНСТАНТЫ
+   ============================================================ */
 const COLS = 45, ROWS = 45;
-const CELL_PX = 14;
+const BASE_CELL_PX = 14;
 const HOUSE = 3;
-const PAD = { l: 48, r: 10, t: 10, b: 28 };
-const CANVAS_W = PAD.l + COLS*CELL_PX + PAD.r;
-const CANVAS_H = PAD.t + ROWS*CELL_PX + PAD.b;
-const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const PAD = { l: 56, r: 26, t: 26, b: 40 };
+const CANVAS_W = PAD.l + COLS*BASE_CELL_PX + PAD.r;
+const CANVAS_H = PAD.t + ROWS*BASE_CELL_PX + PAD.b;
+const MIN_ZOOM = 0.3, MAX_ZOOM = 4.0;
+const MAX_INTERNAL_PX = 4096;
 
-const canvas = document.getElementById('cv');
-const ctx = canvas.getContext('2d');
-canvas.width  = CANVAS_W * DPR;
-canvas.height = CANVAS_H * DPR;
-canvas.style.aspectRatio = CANVAS_W + ' / ' + CANVAS_H;
+const LETTERS = 'ABCDEFGHIJKLMNO';
+const NUM_ROWS = 15;
 
 const PALETTE = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6',
                  '#ec4899','#14b8a6','#a3e635','#f43f5e','#ffffff','#92400e'];
@@ -237,29 +449,128 @@ const SCHEMES = {
   green:    ['#166534','#15803d','#16a34a','#22c55e','#4ade80','#86efac'],
 };
 
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d');
+const viewport = document.getElementById('viewport');
+const minimapCv = document.getElementById('minimapCv');
+const minimapWrap = document.getElementById('minimapWrap');
+
 const state = {
   originX: 522, originY: 553,
   anchor: 'center',
   outputMode: 'corner',
   color: '#22c55e',
   eraser: false,
-  showCenters: true,
+  showLabels: true,
+  showCenters: false,
   showCoords: true,
+  snapGrid: true,
   houses: new Map(),
   hover: null, hoverHouse: null,
   painting: false, paintMode: null, lastPaintKey: null,
 };
-const history = [];
-const key = (c, r) => c + ',' + r;
-const centerCol = (COLS - HOUSE) / 2;   // 21 — левый угол центрального домика
 
+const history = [];
+const redoStack = [];
+const key = (c, r) => c + ',' + r;
+const centerCol = (COLS - HOUSE) / 2;
+let highlighted = null;
+
+let zoom = 1;
+let currentDPR = Math.min(window.devicePixelRatio || 1, 2);
+let mode = 'paint';
+let gesture = null;
+const pointers = new Map();
+let panStart = null;
+let pinchStart = null;
+
+/* ============================================================
+   МЕТКИ
+   ============================================================ */
+function colOf(c){ return Math.floor(c / HOUSE); }
+function rowOf(r){ return Math.floor(r / HOUSE); }
+function labelOf(h){
+  const col = colOf(h.c);
+  const row = rowOf(h.r);
+  const letter = LETTERS[col] || '?';
+  return letter + (row + 1);
+}
+function findHouseByLabel(label){
+  label = String(label || '').trim().toUpperCase();
+  if (!label) return null;
+  for (const h of state.houses.values()){
+    if (labelOf(h) === label) return h;
+  }
+  return null;
+}
+
+/* ============================================================
+   РАЗМЕР / ЗУМ
+   ============================================================ */
+function applyCanvasSize(){
+  canvas.style.width  = (CANVAS_W * zoom) + 'px';
+  canvas.style.height = (CANVAS_H * zoom) + 'px';
+
+  const targetDPR = Math.min(
+    Math.min(window.devicePixelRatio || 1, 2) * Math.max(1, zoom),
+    MAX_INTERNAL_PX / CANVAS_W
+  );
+  const newW = Math.round(CANVAS_W * targetDPR);
+  const newH = Math.round(CANVAS_H * targetDPR);
+  if (canvas.width !== newW || canvas.height !== newH){
+    canvas.width  = newW;
+    canvas.height = newH;
+  }
+  currentDPR = newW / CANVAS_W;
+  document.getElementById('zoomLabel').textContent = Math.round(zoom*100) + '%';
+  updateMinimapVisibility();
+  scheduleDraw();
+}
+
+function setZoom(newZoom, focusX, focusY){
+  newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+  if (Math.abs(newZoom - zoom) < 1e-4) return;
+  const rect = viewport.getBoundingClientRect();
+  if (focusX === undefined) focusX = rect.width / 2;
+  if (focusY === undefined) focusY = rect.height / 2;
+  const contentX = (viewport.scrollLeft + focusX) / zoom;
+  const contentY = (viewport.scrollTop  + focusY) / zoom;
+  zoom = newZoom;
+  applyCanvasSize();
+  viewport.scrollLeft = contentX * zoom - focusX;
+  viewport.scrollTop  = contentY * zoom - focusY;
+}
+
+function fitZoom(){
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  if (!vw || !vh) return;
+  zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM,
+    Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.94));
+  applyCanvasSize();
+  viewport.scrollLeft = 0;
+  viewport.scrollTop  = 0;
+}
+
+function updateMinimapVisibility(){
+  const isMobile = window.matchMedia('(max-width:1000px)').matches;
+  const threshold = isMobile ? 1.4 : 1.0;
+  minimapWrap.classList.toggle('hidden', zoom < threshold);
+}
+
+/* ============================================================
+   ГЕОМЕТРИЯ
+   ============================================================ */
 function cellLowerLeft(c, r){
-  return [PAD.l + c*CELL_PX, PAD.t + (ROWS - r - 1)*CELL_PX];
+  return [PAD.l + c*BASE_CELL_PX, PAD.t + (ROWS - r - 1)*BASE_CELL_PX];
 }
 function houseBox(h){
-  return [PAD.l + h.c*CELL_PX,
-          PAD.t + (ROWS - h.r - HOUSE - 1)*CELL_PX,
-          HOUSE*CELL_PX, HOUSE*CELL_PX];
+  return [PAD.l + h.c*BASE_CELL_PX,
+          PAD.t + (ROWS - h.r - HOUSE - 1)*BASE_CELL_PX,
+          HOUSE*BASE_CELL_PX, HOUSE*BASE_CELL_PX];
 }
 function findHouseAt(c, r){
   for (const h of state.houses.values()){
@@ -269,9 +580,14 @@ function findHouseAt(c, r){
   return null;
 }
 function cornerFromCell(cell){
-  return state.anchor === 'center'
-    ? { c: cell.c - 1, r: cell.r - 1 }
-    : { c: cell.c, r: cell.r };
+  let c, r;
+  if (state.anchor === 'center'){ c = cell.c - 1; r = cell.r - 1; }
+  else { c = cell.c; r = cell.r; }
+  if (state.snapGrid){
+    c = Math.round(c / HOUSE) * HOUSE;
+    r = Math.round(r / HOUSE) * HOUSE;
+  }
+  return { c, r };
 }
 function canPlace(c, r){
   return c >= 0 && c + HOUSE <= COLS && r >= 0 && r + HOUSE <= ROWS;
@@ -297,45 +613,65 @@ function roundRectPath(x, y, w, h, r){
   ctx.closePath();
 }
 
+/* ============================================================
+   РИСОВАНИЕ
+   ============================================================ */
 let rafPending = false;
 function scheduleDraw(){
   if (rafPending) return;
   rafPending = true;
-  requestAnimationFrame(() => { rafPending = false; draw(); });
+  requestAnimationFrame(() => {
+    rafPending = false;
+    draw();
+    drawMinimap();
+  });
 }
 
 function draw(){
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.setTransform(currentDPR, 0, 0, currentDPR, 0, 0);
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-  ctx.fillStyle = '#0a1526';
-  ctx.fillRect(PAD.l, PAD.t, COLS*CELL_PX, ROWS*CELL_PX);
 
-  for (let c = 0; c <= COLS; c++){
-    const x = PAD.l + c*CELL_PX + 0.5;
-    ctx.strokeStyle = (c % HOUSE === 0)
-      ? 'rgba(56,189,248,.28)' : 'rgba(56,189,248,.07)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, PAD.t + ROWS*CELL_PX); ctx.stroke();
-  }
-  for (let r = 0; r <= ROWS; r++){
-    const y = PAD.t + r*CELL_PX + 0.5;
-    ctx.strokeStyle = (r % HOUSE === 0)
-      ? 'rgba(56,189,248,.28)' : 'rgba(56,189,248,.07)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(PAD.l + COLS*CELL_PX, y); ctx.stroke();
+  ctx.fillStyle = '#0a1526';
+  ctx.fillRect(PAD.l, PAD.t, COLS*BASE_CELL_PX, ROWS*BASE_CELL_PX);
+
+  if (zoom >= 0.45){
+    for (let c = 0; c <= COLS; c++){
+      const x = PAD.l + c*BASE_CELL_PX + 0.5;
+      ctx.strokeStyle = (c % HOUSE === 0)
+        ? 'rgba(56,189,248,.28)' : 'rgba(56,189,248,.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, PAD.t); ctx.lineTo(x, PAD.t + ROWS*BASE_CELL_PX);
+      ctx.stroke();
+    }
+    for (let r = 0; r <= ROWS; r++){
+      const y = PAD.t + r*BASE_CELL_PX + 0.5;
+      ctx.strokeStyle = (r % HOUSE === 0)
+        ? 'rgba(56,189,248,.28)' : 'rgba(56,189,248,.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(PAD.l, y); ctx.lineTo(PAD.l + COLS*BASE_CELL_PX, y);
+      ctx.stroke();
+    }
   }
 
   for (const h of state.houses.values()) drawHouse(h);
 
+  if (highlighted) drawHighlight(highlighted);
+
   if (state.hover){
-    if (state.hoverHouse) drawHouseOutline(state.hoverHouse);
-    else {
+    if (state.hoverHouse){
+      drawHouseOutline(state.hoverHouse);
+    } else {
       const corner = cornerFromCell(state.hover);
       if (canPlace(corner.c, corner.r)) drawHousePreview(corner);
       else drawInvalidHover(state.hover);
     }
   }
-  if (state.showCoords) drawAxes();
+
+  drawRuler();
+  if (state.showCoords) drawAxisNumbers();
+  drawAxisArrows();
 }
 
 function drawHouse(h){
@@ -346,14 +682,39 @@ function drawHouse(h){
   ctx.strokeStyle = 'rgba(0,0,0,.55)';
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  if (state.showCenters){
-    const cx = x + w/2, cy = y + hgt/2;
+
+  const cx = x + w/2, cy = y + hgt/2;
+
+  if (state.showLabels && zoom >= 0.65){
+    const label = labelOf(h);
+    ctx.font = 'bold ' + Math.min(14, Math.max(9, Math.round(5*zoom))) +
+               'px ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillText(label, cx + 0.7, cy + 0.7);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, cx, cy);
+  } else if (state.showCenters){
     ctx.fillStyle = 'rgba(0,0,0,.5)';
     ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(cx, cy, 1.3, 0, Math.PI*2); ctx.fill();
   }
 }
+
+function drawHighlight(h){
+  const [x, y, w, hgt] = houseBox(h);
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 3;
+  roundRectPath(x - 1, y - 1, w + 2, hgt + 2, 5);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(251,191,36,.3)';
+  ctx.lineWidth = 7;
+  roundRectPath(x - 3, y - 3, w + 6, hgt + 6, 7);
+  ctx.stroke();
+}
+
 function drawHouseOutline(h){
   const [x, y, w, hgt] = houseBox(h);
   ctx.strokeStyle = '#f87171';
@@ -363,13 +724,14 @@ function drawHouseOutline(h){
   ctx.stroke();
   ctx.setLineDash([]);
 }
+
 function drawHousePreview(corner){
   const [x, y, w, hgt] = houseBox({ c: corner.c, r: corner.r });
   ctx.globalAlpha = 0.45;
   ctx.fillStyle = state.color;
   roundRectPath(x + 1, y + 1, w - 2, hgt - 2, 3);
   ctx.fill();
-  ctx.globalAlpha = 0.85;
+  ctx.globalAlpha = 0.9;
   ctx.strokeStyle = state.color;
   ctx.lineWidth = 1.5;
   ctx.setLineDash([3,3]);
@@ -377,32 +739,151 @@ function drawHousePreview(corner){
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.globalAlpha = 1;
+
+  if (zoom > 0.6){
+    const label = LETTERS[colOf(corner.c)] + (rowOf(corner.r) + 1);
+    const gx = state.originX + corner.c;
+    const gy = state.originY + corner.r;
+    const txt = label + ' · X' + gx + ' Y' + gy;
+    ctx.font = 'bold 11px ui-monospace,monospace';
+    const tw = ctx.measureText(txt).width;
+    const bx = x + w/2 - tw/2 - 6;
+    const by = y - 22;
+    ctx.fillStyle = 'rgba(0,0,0,.85)';
+    roundRectPath(bx, by, tw + 12, 18, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x + w/2, by + 9);
+  }
 }
+
 function drawInvalidHover(cell){
   const [sx, sy] = cellLowerLeft(cell.c, cell.r);
   ctx.globalAlpha = 0.45;
   ctx.fillStyle = '#f87171';
-  ctx.fillRect(sx, sy - CELL_PX, CELL_PX, CELL_PX);
+  ctx.fillRect(sx, sy - BASE_CELL_PX, BASE_CELL_PX, BASE_CELL_PX);
   ctx.globalAlpha = 1;
 }
-function drawAxes(){
+
+function drawRuler(){
   ctx.fillStyle = '#8ba0bd';
-  ctx.font = '10px ui-monospace,monospace';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  for (let c = 0; c <= COLS; c += HOUSE*2){
-    const x = PAD.l + c*CELL_PX + CELL_PX*1.5;
-    if (x > CANVAS_W - PAD.r) continue;
-    ctx.fillText(String(state.originX + c), x, PAD.t + ROWS*CELL_PX + 5);
+  ctx.font = 'bold 11px ui-monospace,monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  for (let col = 0; col < NUM_ROWS; col++){
+    const x = PAD.l + (col * HOUSE + HOUSE/2) * BASE_CELL_PX;
+    ctx.fillText(LETTERS[col], x, PAD.t + ROWS*BASE_CELL_PX + 6);
   }
-  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  for (let r = 0; r <= ROWS; r += HOUSE*2){
-    const y = PAD.t + (ROWS - r - 1.5)*CELL_PX;
-    if (y < PAD.t) continue;
-    ctx.fillText(String(state.originY + r), PAD.l - 5, y);
+
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let row = 0; row < NUM_ROWS; row++){
+    const y = PAD.t + (ROWS - row*HOUSE - HOUSE/2) * BASE_CELL_PX;
+    ctx.fillText(String(row + 1), PAD.l - 8, y);
   }
 }
 
-/* ============== ГЕНЕРАЦИЯ ============== */
+function drawAxisArrows(){
+  if (zoom < 0.5) return;
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 12px ui-monospace,monospace';
+  ctx.textBaseline = 'middle';
+
+  ctx.textAlign = 'center';
+  ctx.fillText('X  →', PAD.l + COLS*BASE_CELL_PX / 2, PAD.t - 12);
+
+  ctx.save();
+  ctx.translate(PAD.l - 30, PAD.t + ROWS*BASE_CELL_PX / 2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center';
+  ctx.fillText('↑  Y', 0, 0);
+  ctx.restore();
+}
+
+function drawAxisNumbers(){
+  ctx.fillStyle = '#8ba0bd';
+  ctx.font = '10px ui-monospace,monospace';
+  const step = zoom < 0.7 ? HOUSE*4 : HOUSE*2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let c = 0; c <= COLS; c += step){
+    const x = PAD.l + c*BASE_CELL_PX + BASE_CELL_PX*1.5;
+    if (x > CANVAS_W - PAD.r) continue;
+    ctx.fillText(String(state.originX + c), x, PAD.t + ROWS*BASE_CELL_PX + 22);
+  }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let r = 0; r <= ROWS; r += step){
+    const y = PAD.t + (ROWS - r - 1.5)*BASE_CELL_PX;
+    if (y < PAD.t) continue;
+    ctx.fillText(String(state.originY + r), PAD.l - 24, y);
+  }
+}
+
+/* ============================================================
+   МИНИ-КАРТА
+   ============================================================ */
+function drawMinimap(){
+  if (minimapWrap.classList.contains('hidden')) return;
+  const c = minimapCv.getContext('2d');
+  const S = minimapCv.width;
+  c.clearRect(0, 0, S, S);
+  c.fillStyle = '#0a1526';
+  c.fillRect(0, 0, S, S);
+
+  const scale = Math.min(S / CANVAS_W, S / CANVAS_H);
+  const offX = (S - CANVAS_W * scale) / 2;
+  const offY = (S - CANVAS_H * scale) / 2;
+
+  c.fillStyle = 'rgba(56,189,248,.06)';
+  c.fillRect(offX + PAD.l*scale, offY + PAD.t*scale,
+             COLS*BASE_CELL_PX*scale, ROWS*BASE_CELL_PX*scale);
+
+  for (const h of state.houses.values()){
+    const [x, y, w, hh] = houseBox(h);
+    c.fillStyle = h.color;
+    c.fillRect(offX + x*scale, offY + y*scale, w*scale, hh*scale);
+  }
+
+  const vx = offX + (viewport.scrollLeft / zoom) * scale;
+  const vy = offY + (viewport.scrollTop  / zoom) * scale;
+  const vw = (viewport.clientWidth  / zoom) * scale;
+  const vh = (viewport.clientHeight / zoom) * scale;
+  c.strokeStyle = '#38bdf8';
+  c.lineWidth = 1.5;
+  c.strokeRect(vx, vy, vw, vh);
+
+  if (highlighted){
+    const [x, y, w, hh] = houseBox(highlighted);
+    c.strokeStyle = '#fbbf24';
+    c.lineWidth = 1.5;
+    c.strokeRect(offX + x*scale, offY + y*scale, w*scale, hh*scale);
+  }
+}
+
+minimapWrap.addEventListener('click', e => {
+  const rect = minimapCv.getBoundingClientRect();
+  const rx = (e.clientX - rect.left) / rect.width;
+  const ry = (e.clientY - rect.top ) / rect.height;
+  const S = minimapCv.width;
+  const scale = Math.min(S / CANVAS_W, S / CANVAS_H);
+  const offX = (S - CANVAS_W * scale) / 2;
+  const offY = (S - CANVAS_H * scale) / 2;
+  const contentX = (rx * S - offX) / scale;
+  const contentY = (ry * S - offY) / scale;
+  viewport.scrollLeft = contentX * zoom - viewport.clientWidth  / 2;
+  viewport.scrollTop  = contentY * zoom - viewport.clientHeight / 2;
+  drawMinimap();
+});
+
+viewport.addEventListener('scroll', () => {
+  requestAnimationFrame(drawMinimap);
+}, { passive: true });
+
+/* ============================================================
+   ГЕНЕРАЦИЯ
+   ============================================================ */
 function placeRow(cStart, r, w, color){
   if (r < 0 || r + HOUSE > ROWS) return;
   for (let i = 0; i < w; i++){
@@ -411,7 +892,6 @@ function placeRow(cStart, r, w, color){
     state.houses.set(key(c, r), { c, r, color });
   }
 }
-
 function buildTree(opts){
   state.houses.clear();
   const { tiers, rowsPerTier, topWidth, expansion, palette,
@@ -427,9 +907,6 @@ function buildTree(opts){
       row += HOUSE;
     }
   }
-
-  // ВАЖНО: t=0 — нижний ярус (самый широкий),
-  // t=tiers-1 — верхний (самый узкий = topWidth)
   for (let t = 0; t < tiers; t++){
     const w = topWidth + (tiers - 1 - t)*expansion;
     const cStart = Math.round(centerCol + (HOUSE - w*HOUSE)/2);
@@ -439,58 +916,42 @@ function buildTree(opts){
       row += HOUSE;
     }
   }
-
+  highlighted = null;
   scheduleDraw();
   updateOutputs();
 }
 
-/* ============== ПРЕСЕТЫ (все влазят, снизу широко, сверху узко) ============== */
 const PRESETS = {
-  classic: { tiers: 5, rowsPerTier: 2, topWidth: 1, expansion: 2,
-             palette: SCHEMES.green,
-             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
-  rainbow: { tiers: 6, rowsPerTier: 2, topWidth: 1, expansion: 2,
-             palette: SCHEMES.rainbow,
-             trunkOn: false, trunkCount: 0, trunkColor: '#92400e' },
-  slim:    { tiers: 7, rowsPerTier: 1, topWidth: 1, expansion: 2,
-             palette: SCHEMES.green,
-             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
-  wide:    { tiers: 4, rowsPerTier: 3, topWidth: 3, expansion: 2,
-             palette: SCHEMES.green,
-             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
-  mini:    { tiers: 3, rowsPerTier: 1, topWidth: 1, expansion: 2,
-             palette: SCHEMES.rainbow2,
-             trunkOn: true, trunkCount: 1, trunkColor: '#92400e' },
-  mono:    { tiers: 6, rowsPerTier: 2, topWidth: 1, expansion: 2,
-             palette: ['#22c55e'],
-             trunkOn: true, trunkCount: 2, trunkColor: '#92400e' },
-  big:     { tiers: 6, rowsPerTier: 2, topWidth: 1, expansion: 2,
-             palette: SCHEMES.green,
-             trunkOn: true, trunkCount: 2, trunkColor: '#92400e' },
-  max:     { tiers: 7, rowsPerTier: 1, topWidth: 1, expansion: 2,
-             palette: SCHEMES.rainbow,
-             trunkOn: false, trunkCount: 0, trunkColor: '#92400e' },
+  classic: { tiers:5, rowsPerTier:2, topWidth:1, expansion:2, palette:SCHEMES.green,
+             trunkOn:true,  trunkCount:1, trunkColor:'#92400e' },
+  rainbow: { tiers:6, rowsPerTier:2, topWidth:1, expansion:2, palette:SCHEMES.rainbow,
+             trunkOn:false, trunkCount:0, trunkColor:'#92400e' },
+  slim:    { tiers:7, rowsPerTier:1, topWidth:1, expansion:2, palette:SCHEMES.green,
+             trunkOn:true,  trunkCount:1, trunkColor:'#92400e' },
+  wide:    { tiers:4, rowsPerTier:3, topWidth:3, expansion:2, palette:SCHEMES.green,
+             trunkOn:true,  trunkCount:1, trunkColor:'#92400e' },
+  mini:    { tiers:3, rowsPerTier:1, topWidth:1, expansion:2, palette:SCHEMES.rainbow2,
+             trunkOn:true,  trunkCount:1, trunkColor:'#92400e' },
+  mono:    { tiers:6, rowsPerTier:2, topWidth:1, expansion:2, palette:['#22c55e'],
+             trunkOn:true,  trunkCount:2, trunkColor:'#92400e' },
+  big:     { tiers:6, rowsPerTier:2, topWidth:1, expansion:2, palette:SCHEMES.green,
+             trunkOn:true,  trunkCount:2, trunkColor:'#92400e' },
+  max:     { tiers:7, rowsPerTier:1, topWidth:1, expansion:2, palette:SCHEMES.rainbow,
+             trunkOn:false, trunkCount:0, trunkColor:'#92400e' },
 };
-
-function applyPreset(name){
-  pushHistory();
-  buildTree(PRESETS[name]);
-}
+function applyPreset(name){ pushHistory(); buildTree(PRESETS[name]); }
 
 function randomTree(){
   pushHistory();
-  const schemeKeys = Object.keys(SCHEMES);
-  const scheme = SCHEMES[schemeKeys[Math.floor(Math.random()*schemeKeys.length)]];
+  const sk = Object.keys(SCHEMES);
+  const scheme = SCHEMES[sk[Math.floor(Math.random()*sk.length)]];
   const shuffle = a => a.slice().sort(() => Math.random() - 0.5);
   const palette = Math.random() < 0.3
     ? ['#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')]
     : shuffle(scheme).slice(0, 3 + Math.floor(Math.random()*4));
-
-  // expansion всегда чётное → все ряды нечётной ширины, без дрожания
   const expansion = Math.random() < 0.65 ? 2 : 4;
   let tiers = 3 + Math.floor(Math.random()*7);
-  if (expansion === 4) tiers = Math.min(tiers, 4);   // иначе не влезает
-
+  if (expansion === 4) tiers = Math.min(tiers, 4);
   buildTree({
     tiers,
     rowsPerTier: Math.random() < 0.5 ? 1 : 2,
@@ -519,20 +980,17 @@ function readGenParams(){
     trunkColor: document.getElementById('genTrunkColor').value,
   };
 }
-
 function generateCustom(){
   pushHistory();
   const p = readGenParams();
   const palette = p.scheme === 'mono' ? [p.monoColor] : SCHEMES[p.scheme];
   buildTree({
     tiers: p.tiers, rowsPerTier: p.rowsPerTier,
-    topWidth: p.topWidth, expansion: p.expansion,
-    palette,
+    topWidth: p.topWidth, expansion: p.expansion, palette,
     trunkOn: p.trunkOn, trunkCount: p.trunkCount, trunkColor: p.trunkColor,
   });
   updateGenInfo();
 }
-
 function updateGenInfo(){
   const p = readGenParams();
   const trunkCells = p.trunkOn ? p.trunkCount*HOUSE : 0;
@@ -540,40 +998,55 @@ function updateGenInfo(){
   const totalH = trunkCells + treeCells;
   const widest = p.topWidth + (p.tiers - 1)*p.expansion;
   const totalW = widest * HOUSE;
-
   const info = document.getElementById('genInfo');
-  const problems = [];
-  if (totalH > ROWS) problems.push(`высота ${totalH} > ${ROWS}`);
-  if (totalW > COLS) problems.push(`ширина ${totalW} > ${COLS}`);
-
-  if (problems.length){
+  const probs = [];
+  if (totalH > ROWS) probs.push('высота ' + totalH + ' > ' + ROWS);
+  if (totalW > COLS) probs.push('ширина ' + totalW + ' > ' + COLS);
+  if (probs.length){
     info.classList.add('warn');
-    info.textContent = '⚠ Не влезает: ' + problems.join(', ');
+    info.textContent = '⚠ ' + probs.join(', ');
   } else {
     info.classList.remove('warn');
-    info.textContent = `Высота: ${totalH}/${ROWS} кл · Ширина: ${totalW}/${COLS} кл`;
+    info.textContent = 'Высота ' + totalH + '/' + ROWS + ' · Ширина ' + totalW + '/' + COLS;
   }
 }
 
+/* ============================================================
+   ИСТОРИЯ
+   ============================================================ */
 function pushHistory(){
   history.push(new Map(state.houses));
   if (history.length > 100) history.shift();
+  redoStack.length = 0;
 }
 function undo(){
-  const prev = history.pop();
-  if (!prev) return;
-  state.houses = prev;
+  if (!history.length) return;
+  redoStack.push(new Map(state.houses));
+  state.houses = history.pop();
+  highlighted = null;
+  scheduleDraw(); updateOutputs();
+}
+function redo(){
+  if (!redoStack.length) return;
+  history.push(new Map(state.houses));
+  state.houses = redoStack.pop();
+  highlighted = null;
   scheduleDraw(); updateOutputs();
 }
 
+/* ============================================================
+   РУЧНАЯ ПРАВКА / ЖЕСТЫ
+   ============================================================ */
 function cellFromEvent(e){
   const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
   const px = (e.clientX - rect.left) / rect.width  * CANVAS_W;
   const py = (e.clientY - rect.top ) / rect.height * CANVAS_H;
   const gx = px - PAD.l, gy = py - PAD.t;
-  if (gx < 0 || gx >= COLS*CELL_PX || gy < 0 || gy >= ROWS*CELL_PX) return null;
-  return { c: Math.floor(gx / CELL_PX), r: ROWS - 1 - Math.floor(gy / CELL_PX) };
+  if (gx < 0 || gx >= COLS*BASE_CELL_PX || gy < 0 || gy >= ROWS*BASE_CELL_PX) return null;
+  return { c: Math.floor(gx / BASE_CELL_PX), r: ROWS - 1 - Math.floor(gy / BASE_CELL_PX) };
 }
+
 function doPaint(cell){
   if (state.paintMode === 'place'){
     const corner = cornerFromCell(cell);
@@ -592,34 +1065,157 @@ function doPaint(cell){
   }
 }
 
+function startPan(e){
+  gesture = 'pan';
+  panStart = {
+    x: e.clientX, y: e.clientY,
+    sl: viewport.scrollLeft, st: viewport.scrollTop,
+  };
+  if (e.pointerId != null) {
+    try { canvas.setPointerCapture(e.pointerId); } catch(_){}
+  }
+}
+function startPinch(){
+  if (pointers.size < 2) return;
+  const pts = [...pointers.values()];
+  const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  const rect = viewport.getBoundingClientRect();
+  const mx = (pts[0].x + pts[1].x) / 2 - rect.left;
+  const my = (pts[0].y + pts[1].y) / 2 - rect.top;
+  pinchStart = {
+    dist, zoom,
+    contentX: (viewport.scrollLeft + mx) / zoom,
+    contentY: (viewport.scrollTop  + my) / zoom,
+  };
+  gesture = 'pinch';
+}
+function updatePinch(){
+  if (!pinchStart || pointers.size < 2) return;
+  const pts = [...pointers.values()];
+  const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM,
+    pinchStart.zoom * dist / pinchStart.dist));
+  if (Math.abs(newZoom - zoom) < 1e-4) return;
+  zoom = newZoom;
+  applyCanvasSize();
+  const rect = viewport.getBoundingClientRect();
+  const mx = (pts[0].x + pts[1].x) / 2 - rect.left;
+  const my = (pts[0].y + pts[1].y) / 2 - rect.top;
+  viewport.scrollLeft = pinchStart.contentX * zoom - mx;
+  viewport.scrollTop  = pinchStart.contentY * zoom - my;
+}
+
 canvas.addEventListener('pointerdown', e => {
-  e.preventDefault();
   try { canvas.setPointerCapture(e.pointerId); } catch(_){}
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pointers.size === 2){
+    if (state.painting){ state.painting = false; state.paintMode = null; }
+    gesture = null;
+    startPinch();
+    e.preventDefault();
+    return;
+  }
+  if (pointers.size > 2) return;
+
+  if (mode === 'pan' || e.button === 1){
+    startPan(e);
+    e.preventDefault();
+    return;
+  }
+
   const cell = cellFromEvent(e);
-  if (!cell) return;
+  if (!cell){ startPan(e); return; }
+
+  if (mode === 'info'){
+    const h = findHouseAt(cell.c, cell.r);
+    if (h){
+      const label = labelOf(h);
+      const p = houseCoords(h)[state.outputMode];
+      const text = label + ' · X=' + p.x + ', Y=' + p.y;
+      copyText(text).then(ok => showToast(ok ? '📋 ' + text : text));
+      highlighted = h;
+      scheduleDraw();
+      setTimeout(() => {
+        if (highlighted === h){ highlighted = null; scheduleDraw(); }
+      }, 1600);
+    }
+    return;
+  }
+
   pushHistory();
+  gesture = 'paint';
   state.painting = true;
   state.lastPaintKey = null;
   const existing = findHouseAt(cell.c, cell.r);
   state.paintMode = (e.button === 2 || state.eraser || existing) ? 'delete' : 'place';
   doPaint(cell);
   scheduleDraw(); updateOutputs();
+  e.preventDefault();
 });
+
 canvas.addEventListener('pointermove', e => {
-  const cell = cellFromEvent(e);
-  state.hover = cell;
-  state.hoverHouse = cell ? findHouseAt(cell.c, cell.r) : null;
-  if (state.painting && cell){ doPaint(cell); updateOutputs(); }
-  scheduleDraw();
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (gesture === 'pinch' && pointers.size >= 2){ updatePinch(); return; }
+  if (gesture === 'pan' && panStart){
+    viewport.scrollLeft = panStart.sl - (e.clientX - panStart.x);
+    viewport.scrollTop  = panStart.st - (e.clientY - panStart.y);
+    return;
+  }
+  if (gesture === 'paint' && state.painting){
+    const cell = cellFromEvent(e);
+    state.hover = cell;
+    state.hoverHouse = cell ? findHouseAt(cell.c, cell.r) : null;
+    if (cell){ doPaint(cell); updateOutputs(); }
+    scheduleDraw();
+    return;
+  }
+  if (e.pointerType === 'mouse'){
+    const cell = cellFromEvent(e);
+    state.hover = cell;
+    state.hoverHouse = cell ? findHouseAt(cell.c, cell.r) : null;
+    scheduleDraw();
+  }
 });
-canvas.addEventListener('pointerup',     () => { state.painting = false; state.paintMode = null; });
-canvas.addEventListener('pointercancel', () => { state.painting = false; state.paintMode = null; });
-canvas.addEventListener('pointerleave',  () => {
-  state.painting = false; state.paintMode = null;
-  state.hover = null; state.hoverHouse = null; scheduleDraw();
+
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if (gesture === 'pinch' && pointers.size < 2){
+    pinchStart = null;
+    if (pointers.size === 0) gesture = null;
+  }
+  if (pointers.size === 0){
+    if (state.painting) state.painting = false;
+    state.paintMode = null; panStart = null; gesture = null;
+    if (e && e.pointerType === 'touch'){
+      state.hover = null; state.hoverHouse = null;
+      scheduleDraw();
+    }
+  }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse'){
+    state.hover = null; state.hoverHouse = null; scheduleDraw();
+  }
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+viewport.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey){
+    e.preventDefault();
+    const rect = viewport.getBoundingClientRect();
+    setZoom(zoom * (1 - e.deltaY * 0.0015),
+            e.clientX - rect.left, e.clientY - rect.top);
+  }
+}, { passive: false });
+
+/* ============================================================
+   ВЫВОД
+   ============================================================ */
 const tbl  = document.getElementById('tbl');
 const list = document.getElementById('list');
 const stat = document.getElementById('stat');
@@ -657,7 +1253,7 @@ function updateOutputs(){
   }
   const ys = [...byY.keys()].sort((a,b) => a-b);
 
-  let html = '<thead><tr><th>Y</th><th>Цвет</th><th>X от</th><th>X до</th><th>шт.</th></tr></thead><tbody>';
+  let html = '<thead><tr><th>Y</th><th>Метки</th><th>Цвет</th><th>X</th><th>шт.</th></tr></thead><tbody>';
   for (const y of ys){
     const arr = byY.get(y).sort((a,b) => a.c - b.c);
     const xs = arr.map(h => state.originX + h.c);
@@ -665,20 +1261,101 @@ function updateOutputs(){
     const swatch = same
       ? '<span class="sw-mini" style="background:' + arr[0].color + '"></span>'
       : '<span>~</span>';
-    html += '<tr><td class="mono">' + y + '</td><td>' + swatch +
-      '</td><td class="mono">' + Math.min(...xs) + '</td><td class="mono">' +
-      Math.max(...xs) + '</td><td>' + arr.length + '</td></tr>';
+    const labelsPreview = arr.length <= 4
+      ? arr.map(h => labelOf(h)).join(' ')
+      : labelOf(arr[0]) + ' … ' + labelOf(arr[arr.length-1]);
+    html += '<tr>' +
+      '<td class="mono">' + y + '</td>' +
+      '<td class="mono" style="font-size:10px">' + labelsPreview + '</td>' +
+      '<td>' + swatch + '</td>' +
+      '<td class="mono">' + Math.min(...xs) + '–' + Math.max(...xs) + '</td>' +
+      '<td>' + arr.length + '</td>' +
+      '</tr>';
   }
   html += '</tbody>';
   tbl.innerHTML = html;
 
-  const mode = state.outputMode;
+  const m = state.outputMode;
   list.value = houses.map(h => {
-    const p = houseCoords(h)[mode];
+    const p = houseCoords(h)[m];
     return p.x + ', ' + p.y;
   }).join('\n');
 }
 
+/* ============================================================
+   КОПИРОВАНИЕ
+   ============================================================ */
+function buildCardText(){
+  const houses = [...state.houses.values()];
+  if (!houses.length) return '(поле пустое)';
+  houses.sort((a,b) => a.r - b.r || a.c - b.c);
+
+  const byY = new Map();
+  for (const h of houses){
+    const y = state.originY + h.r;
+    if (!byY.has(y)) byY.set(y, []);
+    byY.get(y).push(h);
+  }
+  const ys = [...byY.keys()].sort((a,b) => a-b);
+
+  let t = '🌲 Ёлка из домиков 3×3\n';
+  t += 'Домиков: ' + houses.length + '\n';
+  t += 'Метки: столбцы A..O (X), ряды 1..15 (Y). Каждая метка = левый нижний угол домика.\n\n';
+
+  t += '=== Построчно (снизу вверх) ===\n';
+  for (const y of ys){
+    const arr = byY.get(y).sort((a,b) => a.c - b.c);
+    t += 'Y=' + y + ': ' + arr.map(h => labelOf(h)).join(' ') + '\n';
+  }
+
+  t += '\n=== Легенда (метка → X, Y) ===\n';
+  for (const y of ys){
+    const arr = byY.get(y).sort((a,b) => a.c - b.c);
+    for (const h of arr){
+      const p = houseCoords(h)[state.outputMode];
+      t += labelOf(h) + ' → X=' + p.x + ', Y=' + p.y + '\n';
+    }
+  }
+  return t;
+}
+
+function buildStepsText(){
+  const houses = [...state.houses.values()];
+  if (!houses.length) return '(поле пустое)';
+  houses.sort((a,b) => a.r - b.r || a.c - b.c);
+
+  let t = 'Постройка ёлки — ' + houses.length + ' домиков (3×3).\n';
+  t += 'Идём снизу вверх. Координата = левый нижний угол домика.\n\n';
+  houses.forEach((h, i) => {
+    const p = houseCoords(h)[state.outputMode];
+    t += (i+1) + '. ' + labelOf(h) + ' → встань на X=' + p.x + ', Y=' + p.y + ' и поставь домик\n';
+  });
+  return t;
+}
+
+async function copyText(text){
+  try {
+    if (navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch(_){}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(_){ return false; }
+}
+
+/* ============================================================
+   ПАЛИТРА
+   ============================================================ */
 const paletteEl = document.getElementById('palette');
 const customColorEl = document.getElementById('customColor');
 PALETTE.forEach(c => {
@@ -697,17 +1374,27 @@ function setColor(c){
 }
 customColorEl.addEventListener('input', e => setColor(e.target.value));
 
-document.getElementById('ox').addEventListener('input', e => {
-  state.originX = parseInt(e.target.value) || 0;
+/* ============================================================
+   ORIGIN / НАСТРОЙКИ
+   ============================================================ */
+const oxEl = document.getElementById('ox');
+const oyEl = document.getElementById('oy');
+function syncOrigin(){
+  const x = parseInt(oxEl.value);
+  const y = parseInt(oyEl.value);
+  state.originX = isFinite(x) ? x : 0;
+  state.originY = isFinite(y) ? y : 0;
   scheduleDraw(); updateOutputs();
-});
-document.getElementById('oy').addEventListener('input', e => {
-  state.originY = parseInt(e.target.value) || 0;
-  scheduleDraw(); updateOutputs();
-});
+}
+oxEl.addEventListener('input', syncOrigin);
+oyEl.addEventListener('input', syncOrigin);
+
 document.getElementById('anchor').addEventListener('change', e => state.anchor = e.target.value);
 document.getElementById('outputMode').addEventListener('change', e => {
   state.outputMode = e.target.value; updateOutputs();
+});
+document.getElementById('showLabels').addEventListener('change', e => {
+  state.showLabels = e.target.checked; scheduleDraw();
 });
 document.getElementById('showCenters').addEventListener('change', e => {
   state.showCenters = e.target.checked; scheduleDraw();
@@ -715,7 +1402,49 @@ document.getElementById('showCenters').addEventListener('change', e => {
 document.getElementById('showCoords').addEventListener('change', e => {
   state.showCoords = e.target.checked; scheduleDraw();
 });
+document.getElementById('snapGrid').addEventListener('change', e => {
+  state.snapGrid = e.target.checked;
+});
 
+/* ============================================================
+   ПОИСК МЕТКИ
+   ============================================================ */
+const searchEl = document.getElementById('searchLabel');
+const searchHint = document.getElementById('searchHint');
+const searchClear = document.getElementById('searchClear');
+
+function runSearch(){
+  const q = searchEl.value.trim();
+  if (!q){
+    highlighted = null;
+    searchHint.textContent = 'Буквы = столбцы (A..O по X), цифры = ряды (1..15 по Y).';
+    scheduleDraw();
+    return;
+  }
+  const h = findHouseByLabel(q);
+  if (!h){
+    highlighted = null;
+    searchHint.textContent = 'Метка «' + q.toUpperCase() + '» не найдена';
+    scheduleDraw();
+    return;
+  }
+  highlighted = h;
+  const [x, y, w, hh] = houseBox(h);
+  viewport.scrollLeft = (x + w/2) * zoom - viewport.clientWidth  / 2;
+  viewport.scrollTop  = (y + hh/2) * zoom - viewport.clientHeight / 2;
+  const p = houseCoords(h)[state.outputMode];
+  searchHint.textContent = '✓ ' + labelOf(h) + ' · X=' + p.x + ', Y=' + p.y;
+  scheduleDraw();
+}
+searchEl.addEventListener('input', runSearch);
+searchClear.addEventListener('click', () => {
+  searchEl.value = '';
+  runSearch();
+});
+
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
 document.querySelectorAll('[data-tree]').forEach(b =>
   b.addEventListener('click', () => applyPreset(b.dataset.tree)));
 document.getElementById('randomBtn').addEventListener('click', randomTree);
@@ -728,42 +1457,127 @@ document.getElementById('eraserBtn').addEventListener('click', e => {
   e.currentTarget.classList.toggle('on', state.eraser);
   scheduleDraw();
 });
-document.getElementById('undoBtn').addEventListener('click', undo);
 document.getElementById('clearBtn').addEventListener('click', () => {
-  pushHistory(); state.houses.clear();
+  if (!state.houses.size) return;
+  pushHistory();
+  state.houses.clear();
+  highlighted = null;
   scheduleDraw(); updateOutputs();
 });
-document.getElementById('copyBtn').addEventListener('click', async e => {
-  try { await navigator.clipboard.writeText(list.value); }
-  catch(_){ list.select(); document.execCommand('copy'); }
-  const btn = e.currentTarget, old = btn.textContent;
-  btn.textContent = '✓ Скопировано';
-  setTimeout(() => { btn.textContent = old; }, 1200);
+
+document.getElementById('undoBtn').addEventListener('click', undo);
+document.getElementById('redoBtn').addEventListener('click', redo);
+document.getElementById('mUndoBtn').addEventListener('click', undo);
+document.getElementById('mRedoBtn').addEventListener('click', redo);
+
+document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(zoom * 1.25));
+document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(zoom / 1.25));
+document.getElementById('zoomFitBtn').addEventListener('click', fitZoom);
+document.getElementById('zoomResetBtn').addEventListener('click', () => {
+  setZoom(1); viewport.scrollLeft = 0; viewport.scrollTop = 0;
 });
 
+function updateModeButtons(){
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  canvas.style.cursor =
+    mode === 'pan'  ? 'grab' :
+    mode === 'info' ? 'help' : 'crosshair';
+}
+document.querySelectorAll('[data-mode]').forEach(b => {
+  b.addEventListener('click', () => { mode = b.dataset.mode; updateModeButtons(); });
+});
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const ok = await copyText(list.value);
+  showToast(ok ? '📋 Скопировано координат: ' + (list.value ? list.value.split('\n').length : 0) : '❌ Не удалось');
+});
+document.getElementById('mCopyBtn').addEventListener('click', async () => {
+  const ok = await copyText(list.value);
+  showToast(ok ? '📋 Скопировано координат: ' + (list.value ? list.value.split('\n').length : 0) : '❌ Не удалось');
+});
+document.getElementById('copyCardBtn').addEventListener('click', async () => {
+  const ok = await copyText(buildCardText());
+  showToast(ok ? '📋 Карта и легенда в буфере' : '❌ Не удалось');
+});
+document.getElementById('copyStepsBtn').addEventListener('click', async () => {
+  const ok = await copyText(buildStepsText());
+  showToast(ok ? '📋 Пошаговая инструкция в буфере' : '❌ Не удалось');
+});
+
+function showToast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 300);
+  }, 1600);
+}
+
+/* ============================================================
+   КЛАВИШИ
+   ============================================================ */
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' ||
-      e.target.tagName === 'SELECT') return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
-    e.preventDefault(); undo(); return;
+      e.target.tagName === 'SELECT'){
+    if (e.key === 'Escape') e.target.blur();
+    return;
   }
-  if (e.key.toLowerCase() === 'e'){
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z'){
+    e.preventDefault(); e.shiftKey ? redo() : undo(); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && k === 'y'){ e.preventDefault(); redo(); return; }
+  if (k === 'e'){
     const btn = document.getElementById('eraserBtn');
     state.eraser = !state.eraser;
     btn.classList.toggle('on', state.eraser);
     scheduleDraw();
   }
-  if (e.key.toLowerCase() === 'r') randomTree();
+  if (k === 'r') randomTree();
+  if (k === 'h'){ mode = 'pan'; updateModeButtons(); }
+  if (k === 'i'){ mode = 'info'; updateModeButtons(); }
+  if (k === 'p'){ mode = 'paint'; updateModeButtons(); }
+  if (k === '/'){ e.preventDefault(); searchEl.focus(); }
+  if (k === '+' || k === '=') setZoom(zoom * 1.25);
+  if (k === '-' || k === '_') setZoom(zoom / 1.25);
+  if (k === '0'){ setZoom(1); viewport.scrollLeft = 0; viewport.scrollTop = 0; }
   if (e.key === 'Delete'){
+    if (!state.houses.size) return;
     pushHistory(); state.houses.clear();
+    highlighted = null;
     scheduleDraw(); updateOutputs();
   }
 });
 
-setColor('#22c55e');
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+applyCanvasSize();
 updateGenInfo();
-scheduleDraw();
 updateOutputs();
+setColor('#22c55e');
+updateModeButtons();
+
+requestAnimationFrame(() => {
+  if (window.matchMedia('(max-width:1000px)').matches) fitZoom();
+});
+
+let userZoomed = false;
+['zoomInBtn','zoomOutBtn','zoomFitBtn','zoomResetBtn'].forEach(id =>
+  document.getElementById(id).addEventListener('click', () => userZoomed = true));
+window.addEventListener('resize', () => {
+  if (!userZoomed && window.matchMedia('(max-width:1000px)').matches){
+    fitZoom();
+  } else {
+    updateMinimapVisibility();
+    drawMinimap();
+  }
+});
 
 })();
 </script>
